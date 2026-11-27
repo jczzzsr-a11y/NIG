@@ -5,7 +5,7 @@
 
 [![Launch Live Intelligence](https://img.shields.io/badge/▶_Launch_Live_Chat-000000?style=for-the-badge&logo=google-gemini&logoColor=4285F4)](https://gemini.google.com/app)
 [![Run in Codespaces](https://img.shields.io/badge/⚡_Open_Workspace-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/codespaces)
-[![Landing Page](https://img.shields.io/badge/🌐_TexasInfrastructureGroup.com-0A66C2?style=for-the-badge)](https://TexasInfrastructureGroup.com)
+[![Landing Page](https://img.shields.io/badge/🌐_nexusinfrastructuregroup.com-0A66C2?style=for-the-badge)](https://nexusinfrastructuregroup.com)
 
 </div>
 
@@ -31,4 +31,9 @@
 
 ### ⌨️ Quick-Prompt Commands
 
-Copy any directive below into the intelligence
+Copy any directive below into the intelligence chat interface, or click a trigger link to start a pre-loaded session:
+
+```text
+[DIRECTIVE 01] Run a full simulation check on the current repository structure and report any misalignments.
+[DIRECTIVE 02] Audit the sweeping and broadcasting logic in dry-run mode before live execution.
+[DIRECTIVE 03] Generate an executive status brief for Nexus Infrastructure Group.
