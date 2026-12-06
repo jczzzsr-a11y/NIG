@@ -1,269 +1,454 @@
-test update
-# NEXUS INFRASTRUCTURE GROUP — `NE > < US`
-
-Static `README.md` files don't execute interactive buttons, so use **`index.html`** for the live **Preview / Non-Preview toggle button** and visual interface behavior, paired with `nexus_3d_pipeline.json` and `pipeline_3d.py`.
-
-## 1. Interactive Web Interface with Live Preview Toggle (`index.html`)
-
-Save this as `index.html` and open it in a browser or host it on your site (`nexusinfrastructuregroup.com` / GitHub Pages). Clicking the **Preview Toggle** button switches between **Preview Mode** (`wireframe_fast` / staging) and **Non-Preview / Deploy Mode** (`shaded_surface` / `dist/`), updating the live visual render and JSON state right on the page:
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEXUS INFRASTRUCTURE GROUP — NE &gt; &lt; US</title>
+  <title>NE &gt; &lt; US | Nexus Infrastructure Group</title>
   <style>
     :root {
       --bg: #090d16;
       --panel: #111827;
-      --border: #263248;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --cyan: #38bdf8;
-      --amber: #f59e0b;
-      --green: #10b981;
+      --border: #1f2937;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --live: #10b981;
+      --preview: #f59e0b;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      margin: 0;
-      min-height: 100vh;
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      display: grid;
-      place-items: center;
-      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      line-height: 1.5;
+      padding: 16px;
     }
 
-    .shell {
-      width: 100%;
-      max-width: 720px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
     }
 
-    .top-bar {
+    header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
       gap: 12px;
-      margin-bottom: 18px;
     }
 
-    .brand {
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      font-size: 1.05rem;
+    .brand h1 {
+      font-size: 1.6rem;
+      letter-spacing: 3px;
+      color: var(--accent);
     }
 
-    .mark {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: #0b1220;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+    .brand p {
       font-size: 0.85rem;
-    }
-
-    .bolt {
-      color: var(--cyan);
-      display: inline-block;
-      animation: pulseBolt 1.4s ease-in-out infinite;
-    }
-
-    @keyframes pulseBolt {
-      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px var(--cyan)); }
-      50% { transform: scale(1.25); filter: drop-shadow(0 0 12px var(--cyan)); }
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    button#previewToggleBtn {
-      cursor: pointer;
-      border: none;
-      border-radius: 10px;
-      padding: 12px 18px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      font-size: 0.9rem;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    button#previewToggleBtn.is-preview {
-      background: var(--amber);
-      color: #090d16;
-    }
-
-    button#previewToggleBtn.is-deploy {
-      background: var(--green);
-      color: #06130d;
-    }
-
-    button#previewToggleBtn:active {
-      transform: scale(0.98);
-    }
-
-    .mode-status {
-      font-size: 0.9rem;
       color: var(--muted);
     }
 
-    .mode-status strong {
-      color: var(--text);
+    /* Mode Toggle Tabs */
+    .mode-tabs {
+      display: flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active[data-mode="preview"] {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--preview);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .tab-btn.active[data-mode="deploy"] {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--live);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    /* Pipeline Status Bar */
+    .status-bar {
+      margin: 16px 0;
+      padding: 12px 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 0.75rem;
       text-transform: uppercase;
     }
 
-    .stage {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #070b12;
-      padding: 16px;
-      display: grid;
-      place-items: center;
-      min-height: 220px;
-      margin-bottom: 16px;
+    .badge.preview { background: rgba(245, 158, 11, 0.2); color: var(--preview); }
+    .badge.deploy { background: rgba(16, 185, 129, 0.2); color: var(--live); }
+
+    /* Emulated Video Collaboration Grid */
+    .section-title {
+      font-size: 1rem;
+      margin: 20px 0 12px;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    pre {
-      margin: 0;
-      background: #070b12;
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .video-box {
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      color: #cbd5e1;
-      font-size: 0.82rem;
-      overflow-x: auto;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .video-screen {
+      position: relative;
+      height: 170px;
+      background: #04070d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    canvas.emulator-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .overlay-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.75);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .video-controls {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .video-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .collab-log {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #090d16;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      min-height: 44px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      flex: 1;
+      background: #1f2937;
+      color: var(--text);
+      border: 1px solid #374151;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .action-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
     }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <div class="top-bar">
-      <div class="brand">NEXUS INFRASTRUCTURE GROUP</div>
-      <div class="mark">
-        <span>NE</span>
-        <span class="bolt">⚡</span>
-        <span>US</span>
-        <span>·</span>
-        <span>NE &gt; &lt; US</span>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>NE &gt; &lt; US</h1>
+        <p>NEXUS INFRASTRUCTURE GROUP • AUTONOMOUS COLLABORATION NODE</p>
       </div>
-    </div>
-
-    <div class="controls">
-      <button id="previewToggleBtn" class="is-preview" type="button">
-        Preview Mode: ON
-      </button>
-      <div class="mode-status">
-        Active Render Pass: <strong id="renderPassLabel">WIREFRAME_FAST (STAGING)</strong>
+      <div class="mode-tabs">
+        <button class="tab-btn active" data-mode="preview" onclick="setMode('preview')">Preview Tab</button>
+        <button class="tab-btn" data-mode="deploy" onclick="setMode('deploy')">Live Deploy</button>
       </div>
+    </header>
+
+    <div class="status-bar">
+      <div>
+        <strong>Pipeline Mode:</strong>
+        <span id="mode-badge" class="badge preview">WIREFRAME_FAST (24 FPS)</span>
+      </div>
+      <div id="render-target">Target: Staging Emulator • Self-Contained</div>
     </div>
 
-    <div class="stage">
-      <svg id="renderPreviewSvg" width="200" height="200" viewBox="0 0 200 200" aria-label="3D Render Mode Preview">
-        <circle cx="100" cy="100" r="62" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" id="coreShape" />
-        <ellipse cx="100" cy="100" rx="84" ry="30" fill="none" stroke="#f59e0b" stroke-width="2" id="orbitShape" />
-        <circle cx="184" cy="100" r="6" fill="#f59e0b" id="nodeDot" />
-      </svg>
+    <div class="section-title">
+      <span>AI &amp; HUMAN COLLABORATION FEEDS</span>
+      <button class="action-btn" style="flex:0 0 auto;" onclick="cycleAllCollaborators()">Shuffle Sessions</button>
     </div>
 
-    <pre id="liveConfigJson"></pre>
+    <div class="video-grid" id="video-grid"></div>
+
+    <footer>
+      nexusinfrastructuregroup.com • Root Index Active • Clean Markdown README Preserved
+    </footer>
   </div>
 
   <script>
-    const state = {
-      project: "NEXUS INFRASTRUCTURE GROUP",
-      mark: "NE > < US",
-      preview_mode: true,
-      deploy_target: "dist/nexus_3d_reel.mp4",
-      color_routing: {
-        "#38BDF8": { role: "primary_3d_core", preview_style: "wireframe_fast", deploy_style: "shaded_surface" },
-        "#F59E0B": { role: "secondary_orbit", preview_style: "points_fast", deploy_style: "surface_glow" }
+    let currentMode = 'preview';
+
+    const sessions = [
+      {
+        id: 0,
+        agent: "NEXUS-CORE-01",
+        partner: "Alex M. (Grid Tech)",
+        topic: "48V LiFePO4 load-balancing check",
+        color: "#38bdf8",
+        playing: true,
+        phase: 0
+      },
+      {
+        id: 1,
+        agent: "NEXUS-ARCH-04",
+        partner: "Elena R. (Structural)",
+        topic: "Subterranean dome berm stress sim",
+        color: "#10b981",
+        playing: true,
+        phase: 2
+      },
+      {
+        id: 2,
+        agent: "NEXUS-FIELD-09",
+        partner: "Marcus T. (Off-Grid Ops)",
+        topic: "Vacuum-differential HVAC telemetry",
+        color: "#a78bfa",
+        playing: true,
+        phase: 4
       }
-    };
+    ];
 
-    const btn = document.getElementById("previewToggleBtn");
-    const passLabel = document.getElementById("renderPassLabel");
-    const coreShape = document.getElementById("coreShape");
-    const orbitShape = document.getElementById("orbitShape");
-    const jsonBox = document.getElementById("liveConfigJson");
+    const partnerPool = [
+      { partner: "Devon K. (Field Eng)", topic: "Mobile battery trailer sync" },
+      { partner: "Sora L. (Systems)", topic: "Autonomous node routing test" },
+      { partner: "Chris P. (Acoustic Lab)", topic: "Ultrasonic wave array calibration" },
+      { partner: "Maya V. (Energy)", topic: "Zero-solar storage discharge curve" }
+    ];
 
-    function renderUI() {
-      const isPreview = state.preview_mode;
-      btn.textContent = isPreview ? "Preview Mode: ON" : "Preview Mode: OFF (DEPLOY)";
-      btn.className = isPreview ? "is-preview" : "is-deploy";
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
 
-      if (isPreview) {
-        passLabel.textContent = "WIREFRAME_FAST (24 FRAMES -> BUILD_STAGING)";
-        coreShape.setAttribute("fill", "none");
-        coreShape.setAttribute("stroke-dasharray", "6 4");
-        coreShape.setAttribute("stroke-width", "2");
-        orbitShape.setAttribute("stroke-dasharray", "4 4");
+      const badge = document.getElementById('mode-badge');
+      const target = document.getElementById('render-target');
+
+      if (mode === 'preview') {
+        badge.className = 'badge preview';
+        badge.textContent = 'WIREFRAME_FAST (24 FPS)';
+        target.textContent = 'Target: Staging Emulator • Self-Contained';
       } else {
-        passLabel.textContent = "SHADED_SURFACE (90 FRAMES -> DIST/ DEPLOY)";
-        coreShape.setAttribute("fill", "rgba(56, 189, 248, 0.22)");
-        coreShape.removeAttribute("stroke-dasharray");
-        coreShape.setAttribute("stroke-width", "3");
-        orbitShape.removeAttribute("stroke-dasharray");
+        badge.className = 'badge deploy';
+        badge.textContent = 'SHADED_SURFACE (90 FPS)';
+        target.textContent = 'Target: dist/nexus_3d_reel.mp4 • Live Production';
       }
-
-      jsonBox.textContent = JSON.stringify(state, null, 2);
     }
 
-    btn.addEventListener("click", () => {
-      state.preview_mode = !state.preview_mode;
-      renderUI();
-    });
+    function renderCards() {
+      const grid = document.getElementById('video-grid');
+      grid.innerHTML = sessions.map(s => `
+        <div class="video-box">
+          <div class="video-screen">
+            <canvas class="emulator-canvas" id="canvas-${s.id}" width="320" height="170"></canvas>
+            <div class="overlay-tag">
+              <span class="rec-dot" style="background:${s.playing ? '#ef4444' : '#6b7280'}"></span>
+              <span>${s.playing ? 'LIVE FEED' : 'PAUSED'} • ${s.agent}</span>
+            </div>
+          </div>
+          <div class="video-controls">
+            <div class="video-meta">
+              <span>${s.partner}</span>
+              <span style="color:${s.color};">CH-0${s.id + 1}</span>
+            </div>
+            <div class="collab-log" id="log-${s.id}">
+              Active Sync: ${s.topic}
+            </div>
+            <div class="btn-row">
+              <button class="action-btn" onclick="togglePlay(${s.id})">
+                ${s.playing ? 'Pause Stream' : 'Resume Stream'}
+              </button>
+              <button class="action-btn" onclick="nextPartner(${s.id})">
+                New Collab
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
 
-    renderUI();
+    function togglePlay(id) {
+      sessions[id].playing = !sessions[id].playing;
+      renderCards();
+    }
+
+    function nextPartner(id) {
+      const pick = partnerPool[Math.floor(Math.random() * partnerPool.length)];
+      sessions[id].partner = pick.partner;
+      sessions[id].topic = pick.topic;
+      renderCards();
+    }
+
+    function cycleAllCollaborators() {
+      sessions.forEach(s => nextPartner(s.id));
+    }
+
+    function animate() {
+      sessions.forEach(s => {
+        const canvas = document.getElementById(`canvas-${s.id}`);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+
+        ctx.fillStyle = '#04070d';
+        ctx.fillRect(0, 0, w, h);
+
+        // Background Grid (Wireframe in Preview, Shaded Glow in Deploy)
+        ctx.strokeStyle = currentMode === 'preview' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(56, 189, 248, 0.18)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 24) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 0; y < h; y += 24) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        if (s.playing) {
+          s.phase += currentMode === 'preview' ? 0.05 : 0.12;
+        }
+
+        // Dual Avatar Nodes (AI Node Left, Human Collaborator Right)
+        const leftX = w * 0.28;
+        const rightX = w * 0.72;
+        const centerY = h * 0.54;
+
+        // Connection Waveform between AI & Collaborator
+        ctx.beginPath();
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = currentMode === 'preview' ? 1.5 : 2.5;
+        for (let x = leftX; x <= rightX; x += 4) {
+          const progress = (x - leftX) / (rightX - leftX);
+          const amp = Math.sin(progress * Math.PI) * (s.playing ? 18 : 2);
+          const y = centerY + Math.sin(x * 0.08 + s.phase) * amp;
+          if (x === leftX) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // AI Node Ring
+        ctx.beginPath();
+        ctx.arc(leftX, centerY, 22, 0, Math.PI * 2);
+        ctx.fillStyle = currentMode === 'deploy' ? 'rgba(56, 189, 248, 0.2)' : 'transparent';
+        ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.stroke();
+
+        // Collaborator Node Ring
+        ctx.beginPath();
+        ctx.arc(rightX, centerY, 22, 0, Math.PI * 2);
+        ctx.fillStyle = currentMode === 'deploy' ? 'rgba(16, 185, 129, 0.2)' : 'transparent';
+        ctx.fill();
+        ctx.strokeStyle = '#10b981';
+        ctx.stroke();
+
+        // Labels inside video box
+        ctx.fillStyle = '#e5e7eb';
+        ctx.font = '10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('AI NODE', leftX, centerY + 36);
+        ctx.fillText('COLLAB', rightX, centerY + 36);
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    renderCards();
+    animate();
   </script>
 </body>
 </html>
-```
-
-## 2. Color-Coded JSON Config (`nexus_3d_pipeline.json`)
-
-```json
-{
-  "project": "NEXUS INFRASTRUCTURE GROUP",
-  "mark": "NE > < US",
-  "preview_mode": true,
-  "deploy_target": "dist/nexus_3d_reel.mp4",
-  "color_routing": {
-    "#38BDF8": {
-      "role": "primary_3d_core",
-      "preview_style": "wireframe_fast",
-      "deploy_style": "shaded_surface"
-    },
-    "#F59E0B": {
-      "role": "secondary_orbit",
-      "preview_style": "points_fast",
-      "deploy_style": "surface_glow"
-    }
-  },
-  "animation": {
-    "preview_frames": 24,
-    "deploy_frames": 90,
-    "fps": 30
-  }
-}
-```
