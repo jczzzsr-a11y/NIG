@@ -1,1 +1,71 @@
 API.index
+{
+  "schemaVersion": "1.0.0",
+  "gate": {
+    "id": "nig-api-translation-gate",
+    "role": "api-index-and-universal-translation-wireframe",
+    "repository": "jczzzsr-a11y/api-translator-router",
+    "mode": "self-contained-index",
+    "rateLimiting": {
+      "strategy": "none-use-cache-lifecycle",
+      "cachePurge": "autonomous"
+    }
+  },
+  "handshake": {
+    "protocol": "JSON-RPC-2.0-envelope",
+    "requiredHeaders": [
+      "X-Client-ID",
+      "X-Idempotency-Key",
+      "X-Source-Schema",
+      "X-Target-Schema"
+    ],
+    "steps": [
+      "authenticate-client",
+      "verify-schema-fingerprint",
+      "resolve-route-target",
+      "translate-payload",
+      "dispatch-and-log-state"
+    ]
+  },
+  "translationGate": {
+    "defaultFormat": "application/json",
+    "supportedEnvelopes": [
+      "REST/JSON",
+      "GraphQL",
+      "XML/SOAP",
+      "ISO-20022"
+    ],
+    "fallbackBehavior": "reject-with-structured-error",
+    "stateLog": {
+      "enabled": true,
+      "fields": [
+        "traceId",
+        "clientId",
+        "routeId",
+        "status",
+        "latencyMs"
+      ]
+    }
+  },
+  "apiIndex": [
+    {
+      "routeId": "example-partner-route",
+      "party": "counterparty-name",
+      "endpoint": "https://api.example.invalid/v1/hook",
+      "authType": "bearer-or-mtls",
+      "inputSchema": "canonical-v1",
+      "outputSchema": "partner-v1",
+      "retries": {
+        "maxAttempts": 3,
+        "backoffMs": 500
+      }
+    }
+  ],
+  "tiers": {
+    "freeRequests": 5,
+    "paidPacks": [
+      { "requests": 95, "priceUsd": 5 },
+      { "requests": 300, "priceUsd": 15 }
+    ]
+  }
+}
